@@ -118,8 +118,11 @@ namespace lm{
     inline void Check(T &val)const{
       if(!limited) return;
       if(isCyclic){
-	if(val > limits[1]) val -= 3.1415926f;
-	if(val < limits[0]) val += 3.1416026f;
+	// --- wrap into [limits[0], limits[1]) for any step size --- //
+	T const period = limits[1] - limits[0];
+	val = std::fmod(val - limits[0], period);
+	if(val < T(0)) val += period;
+	val += limits[0];
       }
       val = std::max<T>(std::min<T>(val, limits[1]),limits[0]);
     }

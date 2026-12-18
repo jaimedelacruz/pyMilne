@@ -27,7 +27,7 @@ namespace ml{
   static constexpr T pmin[9] = {0.,           0,        0,-13., 0.001,   0.010, 1.e-5, 0, -10};
   
   template<typename T>
-  static constexpr T pscl[9] = {1000., 1.0, 1.0, 1., 0.05, 10., 0.1, 1.0, 1.0};
+  static constexpr T pscl[9] = {1000., 1.0, 1.0, 1.0, 0.05, 10., 0.1, 1.0, 1.0};
 
   // *************************************************** //
 

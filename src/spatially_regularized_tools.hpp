@@ -111,8 +111,11 @@ namespace spa{
     inline void Check(T &val)const{
       if(!limited) return;
       if(isCyclic){
-	if(val > limits[1]) val -= 3.14159265358979323846;
-	if(val < limits[0]) val += 3.14159265358979323846;
+	// --- wrap into [limits[0], limits[1]) for any step size --- //
+	T const period = limits[1] - limits[0];
+	val = std::fmod(val - limits[0], period);
+	if(val < T(0)) val += period;
+	val += limits[0];
       }
       val = std::max<T>(std::min<T>(val, limits[1]),limits[0]);
     }
@@ -279,16 +282,13 @@ namespace spa{
       for(long pp=0; pp<nPar; ++pp){
 	
 	if(!Pinfo[pp].limited) continue;
-	
-	T const imin = Pinfo[pp].limits[0];
-	T const imax = Pinfo[pp].limits[1];
-	
+
+	// --- Par::Check wraps cyclic parameters and clips the rest to their limits --- //
+
 	for(long tt=0; tt<nt1; ++tt)
 	  for(long ipix=0; ipix<npix; ++ipix){
 	    long const off = (tt*npix+ipix)*nPar+pp;
-	    
-	    T &iPar = par[off];
-	    iPar = std::min<T>(std::max<T>(iPar, imin), imax);
+	    Pinfo[pp].Check(par[off]);
 	  } //xx
       } // pp
     }
@@ -402,7 +402,7 @@ namespace spa{
       Gam.setZero();
 
       Eigen::TensorMap<Eigen::Tensor<T,4,Eigen::RowMajor>> m(par, nt, ny, nx, npar);
-      T const normAzi = 3.1415926 / Pinfo[2].scale;
+      T const normAzi = 3.14159265358979323846 / Pinfo[2].scale;
       T const PI2 = 0.5 * 3.14159265358979323846 / Pinfo[2].scale; // PI / 2
       
       // --- Scaling factors are sqrt-ed so when squared we get the right number --- //

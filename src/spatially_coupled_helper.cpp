@@ -463,14 +463,19 @@ void spa::Data<T,U,ind_t>::CheckPars(mem::Array<T,3> &m)const{
     T const imax = Pinfo[pp].limits[1];
     
     if(Pinfo[pp].isCyclic){
-      
+
+      T const period = imax - imin;
+
       for(ind_t yy=0; yy<ny1; ++yy)
 	for(ind_t xx=0; xx<nx1; ++xx){
 	  T* const iPar = &m(yy,xx,pp);
-	  
-	  if(*iPar < imin)  *iPar += imax;
-	  if(*iPar > imax)  *iPar -= imax;
-	  
+
+	  // --- wrap into [imin, imax) for any step size --- //
+
+	  *iPar = std::fmod(*iPar - imin, period);
+	  if(*iPar < T(0)) *iPar += period;
+	  *iPar += imin;
+
 	  // --- Just in case, force the parameter to be within limits --- //
 	  
 	  *iPar = std::min<T>(std::max<T>(*iPar, imin), imax);

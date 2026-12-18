@@ -161,8 +161,10 @@ void InitSolutionSystem( T const Lam,
 
 
   // --- Solve linear system for a larger Lambda value --- //
-  
-  Eigen::BiCGSTAB<Eigen::SparseMatrix<U,Eigen::RowMajor,ind_t>> solver(A);
+
+  Eigen::BiCGSTAB<Eigen::SparseMatrix<U, Eigen::RowMajor, ind_t>> solver(A);
+  solver.setTolerance(spa::thres_krylov<U>);     // Default is machine epsilon (~2.22e-16 for double)
+
   dm = solver.solve(B);
   
 }
@@ -189,24 +191,24 @@ spa::Chi2_t<T> SolveSystem( T const Lam,
   std::chrono::steady_clock::time_point begin = std::chrono::steady_clock::now();
   
   
-  // --- Apply diagonal damping --- //
-  
+  // --- Solve linear system, try obtaining an initial guess --- //
+  // --- (InitSolutionSystem overwrites the diagonal of A with a larger damping) --- //
+
+  Eigen::Matrix<U,Eigen::Dynamic,1> dm;
+
+  InitSolutionSystem(Lam, A, B, Diagonal, dat, dm);
+
+
+  // --- Apply the requested diagonal damping (must be done after InitSolutionSystem) --- //
+
   for(ind_t ii=0; ii<N; ++ii)
     A.coeffRef(ii,ii) = Lam_1 * Diagonal[ii];
 
-
-  
-  // --- Solve linear system, try obtaining an initial guess --- //
-
-  Eigen::Matrix<U,Eigen::Dynamic,1> dm;
-  
-  InitSolutionSystem(Lam, A, B, Diagonal, dat, dm);
-
   fprintf(stderr,", solving system");
-  Eigen::BiCGSTAB<Eigen::SparseMatrix<U,Eigen::RowMajor,ind_t>> solver(A);
+  Eigen::BiCGSTAB<Eigen::SparseMatrix<U, Eigen::RowMajor, ind_t>> solver(A);
+  solver.setTolerance(spa::thres_krylov<U>);     // Default is machine epsilon (~2.22e-16 for double)
+
   dm = solver.solveWithGuess(B, dm);
-
-
 
   
 

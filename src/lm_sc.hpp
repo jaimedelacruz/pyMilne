@@ -12,7 +12,8 @@
 
 namespace spa{
 
-
+  template<typename T> inline
+  static constexpr T const thres_krylov = 1.0E-4;
   
   // ******************************************************************************* //
   

@@ -30,6 +30,9 @@
 #include <unsupported/Eigen/IterativeSolvers>
 
 namespace spa{
+  
+  template<typename T> inline
+  static constexpr T const thres_krylov_sc = 1.0E-4;
 
   // ************************************************************** //
 
@@ -155,6 +158,7 @@ namespace spa{
 	Atot.coeffRef(kk,kk) *= one_ilam;
 
       Eigen::BiCGSTAB<Eigen::SparseMatrix<T,Eigen::RowMajor,iType>> solver(Atot);
+      solver.setTolerance(spa::thres_krylov_sc<T>);
       dx = solver.solve(B);
 
       
@@ -199,16 +203,28 @@ namespace spa{
       // --- Solve for corrections --- //
       
       if(method == 0){
-      	Eigen::ConjugateGradient<Eigen::SparseMatrix<T,Eigen::RowMajor,iType>, Eigen::Lower| Eigen::Upper> solver(Atot);
+        Eigen::ConjugateGradient<Eigen::SparseMatrix<T, Eigen::RowMajor, iType>,
+                                 Eigen::Lower | Eigen::Upper>
+            solver(Atot);
+        solver.setTolerance(spa::thres_krylov_sc<T>);     // Default is machine epsilon (~2.22e-16 for double)
+	
       	dx = solver.solveWithGuess(B, dx);
       }else if(method == 1){
-	Eigen::BiCGSTAB<Eigen::SparseMatrix<T,Eigen::RowMajor,iType>> solver(Atot);
+        Eigen::BiCGSTAB<Eigen::SparseMatrix<T, Eigen::RowMajor, iType>> solver(
+            Atot);
+	solver.setTolerance(spa::thres_krylov_sc<T>);     // Default is machine epsilon (~2.22e-16 for double)
+
 	dx = solver.solveWithGuess(B, dx);
       }else if(method == 2){
-	Eigen::SparseLU<Eigen::SparseMatrix<T,Eigen::RowMajor,iType>> solver(Atot);
+        Eigen::SparseLU<Eigen::SparseMatrix<T, Eigen::RowMajor, iType>> solver(
+            Atot);
+
 	dx = solver.solve(B);
       }else{
-	Eigen::GMRES<Eigen::SparseMatrix<T,Eigen::RowMajor,iType>> solver(Atot);
+        Eigen::GMRES<Eigen::SparseMatrix<T, Eigen::RowMajor, iType>> solver(
+            Atot);
+	solver.setTolerance(spa::thres_krylov_sc<T>);     // Default is machine epsilon (~2.22e-16 for double)
+
 	dx = solver.solveWithGuess(B, dx);
       }
    
