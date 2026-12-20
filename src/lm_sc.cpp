@@ -17,6 +17,7 @@
 
 #include "spatially_coupled_tools.hpp"
 #include "lm_sc.hpp"
+#include "block_preconditioner.hpp"
 
 // *********************************************************************************************** //
 
@@ -162,7 +163,12 @@ void InitSolutionSystem( T const Lam,
 
   // --- Solve linear system for a larger Lambda value --- //
 
-  Eigen::BiCGSTAB<Eigen::SparseMatrix<U, Eigen::RowMajor, ind_t>> solver(A);
+  //Eigen::BiCGSTAB<Eigen::SparseMatrix<U, Eigen::RowMajor, ind_t>> solver(A);
+  //Eigen::ConjugateGradient<Eigen::SparseMatrix<U, Eigen::RowMajor, ind_t>> solver(A);
+  Eigen::ConjugateGradient<Eigen::SparseMatrix<U, Eigen::RowMajor, ind_t>,
+                         Eigen::Lower|Eigen::Upper, spa::BlockPreconditioner<U,ind_t>> solver;
+  solver.preconditioner().setDimensions(dat.ny, dat.nx, dat.npar, spa::precond_block_size);
+  solver.compute(A);
   solver.setTolerance(spa::thres_krylov<U>);     // Default is machine epsilon (~2.22e-16 for double)
 
   dm = solver.solve(B);
@@ -205,7 +211,11 @@ spa::Chi2_t<T> SolveSystem( T const Lam,
     A.coeffRef(ii,ii) = Lam_1 * Diagonal[ii];
 
   fprintf(stderr,", solving system");
-  Eigen::BiCGSTAB<Eigen::SparseMatrix<U, Eigen::RowMajor, ind_t>> solver(A);
+  //Eigen::BiCGSTAB<Eigen::SparseMatrix<U, Eigen::RowMajor, ind_t>> solver(A);
+  Eigen::ConjugateGradient<Eigen::SparseMatrix<U, Eigen::RowMajor, ind_t>,
+			   Eigen::Lower|Eigen::Upper, spa::BlockPreconditioner<U,ind_t>> solver;
+  solver.preconditioner().setDimensions(dat.ny, dat.nx, dat.npar, spa::precond_block_size);
+  solver.compute(A);
   solver.setTolerance(spa::thres_krylov<U>);     // Default is machine epsilon (~2.22e-16 for double)
 
   dm = solver.solveWithGuess(B, dm);
