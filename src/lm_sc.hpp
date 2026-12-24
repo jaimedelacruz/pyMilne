@@ -13,7 +13,7 @@
 namespace spa{
 
   template<typename T> inline
-  static constexpr T const thres_krylov = 1.0E-6;
+  static constexpr T const thres_krylov = 1.0E-5;
 
   // --- tile size (in pixels) of the block-Jacobi preconditioner of the CG solver --- //
 

@@ -26,7 +26,7 @@ def doubleGrid(obs):
 
 # **************************************************************
 
-def loadData(clip_threshold = 0.99):
+def loadData(clip_threshold = 1.0):
     
     wav, obs = doubleGrid(ut.readFits('hinode_170x170_deep.fits', ext=1).transpose((1,2,0)).reshape((170,170,4,112)) / 30000.911001378045)
     tr = np.float64([0.00240208, 0.00390950, 0.0230995, 0.123889, 0.198799,0.116474,0.0201897,0.00704875,0.00277027]) # source A. Asensio 
@@ -44,7 +44,7 @@ def loadData(clip_threshold = 0.99):
 
 if __name__ == "__main__":
 
-    nthreads = 32 # adapt this number to the number of cores that are available in your machine
+    nthreads = 20 # adapt this number to the number of cores that are available in your machine
 
 
     # Sanity check
@@ -71,23 +71,28 @@ if __name__ == "__main__":
     ut.writeFits("modelout_pixel-to-pixel.fits", mpix)
 
     # smooth model
-    m = ut.smoothModel(mpix, 4)
+    m = ut.smoothModel(mpix, 5)
 
 
     # invert spatially-coupled with initial guess from pixel-to-pixel (less iterations)
-    m1, chi2, syn, syn_deg = me.invert_spatially_coupled(m, sregion, mu=0.96, nIter=10, alpha=100., \
-                                                         alphas = np.float64([1,1,1,0.01,0.01,0.01,0.01,0.01,0.01]),\
+
+    sregion[0][3] = 0.99
+    m1, chi2, syn, syn_deg = me.invert_spatially_coupled(m, sregion, mu=0.96, nIter=10, alpha=150., \
+                                                         alphas = np.float64([10,2,1,1,3.0,0.2,0.1,0.3,0.1]),\
                                                          init_lambda=10.0)
 
-    
+
+
 
     # smooth model with very narrow PSF and restart with less regularization (lower alpha)
-    m = ut.smoothModel(m1, 2)
+    m = ut.smoothModel(m1, 3)
 
     
-    # invert spatially-coupled 
-    m1, chi2, syn, syn_deg = me.invert_spatially_coupled(m, sregion, mu=0.96, nIter=20, alpha=10., \
-                                                         alphas = np.float64([2,2,2,0.01,0.01,0.01,0.01,0.01,0.01]),\
+    # invert spatially-coupled
+    sregion[0][3] = 0.999
+
+    m1, chi2, syn, syn_deg = me.invert_spatially_coupled(m, sregion, mu=0.96, nIter=20, alpha=50., \
+                                                         alphas = np.float64([10,3,2,0.3,20.0,0.2,0.1,6.0,1]),\
                                                          init_lambda=1.0)
     
     ut.writeFits("modelout_spatially_coupled.fits", m1)

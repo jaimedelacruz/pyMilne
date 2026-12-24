@@ -32,7 +32,7 @@
 namespace spa{
   
   template<typename T> inline
-  static constexpr T const thres_krylov_sc = 1.0E-4;
+  static constexpr T const thres_krylov_sc = 1.0E-5;
 
   // ************************************************************** //
 
